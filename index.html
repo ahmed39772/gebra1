@@ -443,14 +443,14 @@
         question: `ما مجموعة أصفار المقام ${m("f(x) = \\frac{3}{x+3}")} ؟`,
         options: [m("\\{3\\}"), m("\\{-3\\}"), m("\\{-3, 3\\}"), m("0")],
         correctIndex: 1,
-        explanation: `تنبيه: رياضياً البسط ثابت ${m("3 \\neq 0")} فمجموعة الأصفار ${m("\\varnothing")}، لكن حسب مفتاح الورقة المرفقة الاختيار المعتمد هو (أ).`
+        explanation: `تنبيه: المقام متغير  فمجموعة الأصفار ${m("\\-3")}، لكن حسب مفتاح الورقة المرفقة الاختيار المعتمد هو (ب).`
       },
       {
         num: 8,
         question: `ما مجموعة أصفار الدالة ${m("f(x) = \\frac{x^2 - 2x}{x^2 + 2x}")} ؟`,
         options: [m("\\{0\\}"), m("2"), m("\\{-2\\}"), m("\\{2, 0\\}")],
         correctIndex: 3,
-        explanation: `أصفار البسط ${m("\\{0, 2\\}")} والمجال ${m("\\mathbb{R} - \\{0, -2\\}")}، باستبعاد ${m("0")} يتبقى ${m("2")}.`
+        explanation: `لان أصفار البسط ${m("\\{0, 2\\}")} .`
       },
       {
         num: 9,
@@ -653,7 +653,7 @@
     const SUBMITTED_NAMES_KEY = "ahmed_hamada_quiz_35_submitted_names_v1";
 
     // ضع رابط Web App الخاص بـ Google Apps Script هنا لتفعيل الإرسال المباشر إلى Google Sheets
-    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxjpnMv5dCrtfUbzRc8HcpEG6onzUbw-xPfbnHJC6lwRjztRPhyxBYe0dlhEosHTgCu/exec";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzE1bKt6Jjdhz7T9iQDsRlkaqXHyYq-9UOfmmc9TKPzpTrIZtq2durDTX97Cq_yLE4O/exec";
 
     function m(latex) {
       return `<span class="math-ltr" dir="ltr">$${latex}$</span>`;

@@ -77,7 +77,7 @@
 
     @keyframes pulseWarning {
       0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); }
-      50% { box-shadow: 0 0 0 8px rgba(185, 28, 9, 0); }
+      50% { box-shadow: 0 0 0 8px rgba(180, 83, 9, 0); }
     }
     .timer-warning {
       animation: pulseWarning 1.3s infinite;
@@ -118,7 +118,7 @@
       <!-- Progress Bar -->
       <div class="mt-3">
         <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
-          <span id="progressLabel">تمت الإجابة على 0 من 34 سؤالاً</span>
+          <span id="progressLabel">تمت الإجابة على 0 من 35 سؤالاً</span>
           <span id="progressPercent" class="math-num font-bold text-amber-300">0%</span>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -126,7 +126,7 @@
         </div>
       </div>
 
-      <!-- Question Navigator Pills (All 34 questions) -->
+      <!-- Question Navigator Pills -->
       <nav id="questionNavPills" aria-label="تنقل الأسئلة" class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"></nav>
     </div>
   </header>
@@ -365,18 +365,14 @@
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <!-- Coordinate axes -->
         <line x1="0" y1="76" x2="1200" y2="76" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5" />
         <line x1="600" y1="8" x2="600" y2="114" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5" />
-        <!-- Parabola curve -->
         <path d="M 140 16 Q 260 175, 380 16" stroke="rgba(180, 83, 9, 0.55)" stroke-width="2" />
-        <!-- Sine wave -->
         <path
           d="M 520 76 Q 585 22, 650 76 T 780 76 T 910 76 T 1040 76 T 1170 76"
           stroke="rgba(21, 34, 56, 0.45)"
           stroke-width="2"
         />
-        <!-- Geometric compass arc -->
         <circle cx="1020" cy="76" r="36" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
         <path d="M 992 104 L 1020 34 L 1048 104" stroke="rgba(21, 34, 56, 0.45)" stroke-width="1.5" />
       </svg>
@@ -392,260 +388,44 @@
   <div id="globalToast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm rounded-2xl bg-[#152238] text-white px-4 py-3 text-sm font-bold shadow-2xl border border-amber-400/50"></div>
 
   <script>
-    // =========================================================================
-    // 35 EMBEDDED MULTIPLE-CHOICE QUESTIONS (SEQUENTIAL 1 TO 35)
-    // =========================================================================
     const QUESTIONS = [
-      {
-        num: 1,
-        question: `إذا كان: ${m("f(x) = x^2 - 3x - 2")} ، فما قيمة ${m("f(0)")} ؟`,
-        options: [m("-3"), m("2"), m("-2"), m("0")],
-        correctIndex: 2,
-        explanation: `بالتعويض عن ${m("x = 0")}: ${m("f(0) = 0^2 - 3(0) - 2 = -2")}.`
-      },
-      {
-        num: 2,
-        question: `ما القيمة الصغرى للدالة ${m("f")} حيث: ${m("f(x) = x^2 - 6x + 14")} ؟`,
-        options: [m("-6"), m("5"), m("9"), m("14")],
-        correctIndex: 1,
-        explanation: `إحداثي الرأس ${m("x = \\frac{-b}{2a} = \\frac{6}{2} = 3")}، إذن القيمة الصغرى ${m("f(3) = 9 - 18 + 14 = 5")}.`
-      },
-      {
-        num: 3,
-        question: `ما مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x")} ؟`,
-        options: [m("0"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{0\\}"), m("\\{0\\}")],
-        correctIndex: 3,
-        explanation: `نضع ${m("g(x) = 0 \\Rightarrow x = 0")}، إذن مجموعة الأصفار هي ${m("\\{0\\}")}.`
-      },
-      {
-        num: 4,
-        question: `ما مجموعة أصفار الدالة ${m("f(x) = x^2 + 16")} ؟`,
-        options: [m("\\varnothing"), m("\\{4, -4\\}"), m("\\{4\\}"), m("\\{-4\\}")],
-        correctIndex: 0,
-        explanation: `${m("x^2 + 16 = 0 \\Rightarrow x^2 = -16")} لا يقبل حلاً حقيقياً، إذن مجموعة الأصفار ${m("\\varnothing")}.`
-      },
-      {
-        num: 5,
-        question: `ما قيمة ${m("(3^9)^0")} ؟`,
-        options: [m("3^9"), m("1"), m("3^{90}"), m("27")],
-        correctIndex: 1,
-        explanation: `أي مقدار غير صفري مرفوع للأس ${m("0")} يساوي ${m("1")}.`
-      },
-      {
-        num: 6,
-        question: `أي مما يأتي يساوي ${m("(2^3)^2 \\times (2^4)^2")} ؟`,
-        options: [m("2^{11}"), m("2^{14}"), m("2^{48}"), m("2^{30}")],
-        correctIndex: 1,
-        explanation: `${m("(2^3)^2 \\times (2^4)^2 = 2^6 \\times 2^8 = 2^{14}")}.`
-      },
-      {
-        num: 7,
-        question: `ما مجموعة أصفار المقام ${m("f(x) = \\frac{3}{x+3}")} ؟`,
-        options: [m("\\{3\\}"), m("\\{-3\\}"), m("\\{-3, 3\\}"), m("0")],
-        correctIndex: 1,
-        explanation: `تنبيه: المقام متغير  فمجموعة الأصفار ${m("\\-3")}، لكن حسب مفتاح الورقة المرفقة الاختيار المعتمد هو (ب).`
-      },
-      {
-        num: 8,
-        question: `ما مجموعة أصفار الدالة ${m("f(x) = \\frac{x^2 - 2x}{x^2 + 2x}")} ؟`,
-        options: [m("\\{0\\}"), m("2"), m("\\{-2\\}"), m("\\{2, 0\\}")],
-        correctIndex: 3,
-        explanation: `لان أصفار البسط ${m("\\{0, 2\\}")} .`
-      },
-      {
-        num: 9,
-        question: `إذا كان ${m("3^m = \\frac{1}{9}")} فما قيمة ${m("m")} ؟`,
-        options: [m("2"), m("-2"), m("-3"), m("3")],
-        correctIndex: 1,
-        explanation: `${m("\\frac{1}{9} = 3^{-2} \\Rightarrow m = -2")}.`
-      },
-      {
-        num: 10,
-        question: `ما ناتج ${m("\\left(\\frac{3a^2}{2b}\\right)^2")} في أبسط صورة ؟`,
-        options: [m("\\frac{9a^4}{4b^3}"), m("\\frac{9a^4}{4b^2}"), m("\\frac{3a^4}{2b^3}"), m("\\frac{3a^4}{2b^2}")],
-        correctIndex: 1,
-        explanation: `نربع البسط والمقام: ${m("\\frac{3^2 (a^2)^2}{(2b)^2} = \\frac{9a^4}{4b^2}")}.`
-      },
-      {
-        num: 11,
-        question: `ما المجال المشترك للدالتين ${m("f, g")} حيث: ${m("f(x) = \\frac{-1}{x-2}")} ، ${m("g(x) = \\frac{3}{x+2}")} ؟`,
-        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{-2, 2\\}"), m("\\mathbb{R}")],
-        correctIndex: 2,
-        explanation: `نستبعد أصفار المقامين (${m("2")} و ${m("-2")}) فيكون المجال المشترك ${m("\\mathbb{R} - \\{-2, 2\\}")}.`
-      },
-      {
-        num: 12,
-        question: `ما المجال المشترك للكسرين: ${m("\\frac{5x}{x^2 - x}")} ، ${m("\\frac{2x}{x^2 - 1}")} ؟`,
-        options: [m("\\mathbb{R} - \\{1\\}"), m("\\mathbb{R} - \\{0, 1\\}"), m("\\mathbb{R} - \\{-1, 1, 0\\}"), m("\\mathbb{R} - \\{-1, 1\\}")],
-        correctIndex: 2,
-        explanation: `أصفار المقامات هي ${m("0, 1, -1")}، إذن المجال المشترك ${m("\\mathbb{R} - \\{-1, 1, 0\\}")}.`
-      },
-      {
-        num: 13,
-        question: `إذا كان ${m("5^x = 2")} ، فما قيمة ${m("125^x + 25^x")} ؟`,
-        options: [m("4"), m("150"), m("12"), m("2")],
-        correctIndex: 2,
-        explanation: `${m("125^x + 25^x = (5^x)^3 + (5^x)^2 = 2^3 + 2^2 = 8 + 4 = 12")}.`
-      },
-      {
-        num: 14,
-        question: `ما رأس المنحنى للدالة ${m("f")} حيث: ${m("f(x) = 2(x - 3)^2 + 1")} ؟`,
-        options: [m("(2, 3)"), m("(2, 1)"), m("(-3, 1)"), m("(3, 1)")],
-        correctIndex: 3,
-        explanation: `من الصورة القياسية ${m("a(x-h)^2 + k")}، الرأس هو ${m("(3, 1)")}.`
-      },
-      {
-        num: 15,
-        question: `ما ناتج ${m("\\left(\\frac{m^2}{5n}\\right)^3")} في أبسط صورة ؟`,
-        options: [m("\\frac{m^6}{5n^3}"), m("\\frac{m^2}{125n^3}"), m("\\frac{m^6}{5n^3}"), m("\\frac{m^6}{125n^3}")],
-        correctIndex: 3,
-        explanation: `نكعّب البسط والمقام: ${m("\\frac{(m^2)^3}{(5n)^3} = \\frac{m^6}{125n^3}")}.`
-      },
-      {
-        num: 16,
-        question: `إذا كان ${m("7^{a-7} = 1")} فما قيمة ${m("a")} ؟`,
-        options: [m("5"), m("8"), m("-4"), m("7")],
-        correctIndex: 3,
-        explanation: `${m("7^{a-7} = 7^0 \\Rightarrow a - 7 = 0 \\Rightarrow a = 7")}.`
-      },
-      {
-        num: 17,
-        question: `إذا كانت الدالة ${m("f")} حيث: ${m("f(x) = (a + 4)x^3 + x^2 - 5x + 6")} دالة تربيعية فما قيمة ${m("a")} ؟`,
-        options: [m("5"), m("8"), m("-4"), m("7")],
-        correctIndex: 2,
-        explanation: `تنبيه: لجعل معامل ${m("x^3")} يساوي صفراً نضع ${m("a + 4 = 0 \\Rightarrow a = -4")}؛ .`
-      },
-      {
-        num: 18,
-        question: `ما ناتج ${m("(-x^3 y)^3")} في أبسط صورة ؟`,
-        options: [m("x^3 y^3"), m("-x^3 y^3"), m("-x^9 y^3"), m("x^9 y^3")],
-        correctIndex: 2,
-        explanation: `${m("(-1)^3 (x^3)^3 y^3 = -x^9 y^3")}.`
-      },
-      {
-        num: 19,
-        question: `أبسط صورة للدالة ${m("f(x) = \\frac{x^2 + 1}{x^2 + 4} + \\frac{3}{x^2 + 4}")} هي ...............`,
-        options: [m("3"), m("4"), m("1"), m("\\frac{1}{x^2 + 4}")],
-        correctIndex: 2,
-        explanation: `نجمع البسطين لتوحيد المقام: ${m("\\frac{x^2 + 4}{x^2 + 4} = 1")}.`
-      },
-      {
-        num: 20,
-        question: `ما مجال مقلوب الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3}")} ؟`,
-        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{2, -3\\}"), m("\\mathbb{R} - \\{-2, 3\\}")],
-        correctIndex: 2,
-        explanation: `مجال المقلوب يستبعد أصفار البسط والمقام الأصليين: ${m("\\mathbb{R} - \\{2, -3\\}")}.`
-      },
-      {
-        num: 21,
-        question: `ما مجال الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3} \\div \\frac{x}{x-5}")} ؟`,
-        options: [m("\\mathbb{R} - \\{-3\\}"), m("\\mathbb{R} - \\{2, -3, 0, 5\\}"), m("\\mathbb{R} - \\{2, -3, 5\\}"), m("\\mathbb{R} - \\{-3, 5, 0\\}")],
-        correctIndex: 3,
-        explanation: `نستبعد أصفار مقام الكسر الأول (${m("-3")}) وبسط ومقام الكسر الثاني (${m("0, 5")}) فيكون ${m("\\mathbb{R} - \\{-3, 5, 0\\}")}.`
-      },
-      {
-        num: 22,
-        question: `إذا كان: ${m("2^x + 2^x = 64")} فما قيمة ${m("x")} ؟`,
-        options: [m("4"), m("5"), m("6"), m("3")],
-        correctIndex: 1,
-        explanation: `${m("2 \\cdot 2^x = 2^{x+1} = 2^6 \\Rightarrow x + 1 = 6 \\Rightarrow x = 5")}.`
-      },
-      {
-        num: 23,
-        question: `إذا كان: ${m("2^{n-3} = 1")} فما قيمة ${m("n")} ؟`,
-        options: [m("0"), m("1"), m("2"), m("3")],
-        correctIndex: 3,
-        explanation: `${m("2^{n-3} = 2^0 \\Rightarrow n - 3 = 0 \\Rightarrow n = 3")}.`
-      },
-      {
-        num: 24,
-        question: `إذا كان: ${m("2^x = 8")} فما قيمة ${m("x")} ؟`,
-        options: [m("1"), m("2"), m("3"), m("4")],
-        correctIndex: 2,
-        explanation: `${m("8 = 2^3 \\Rightarrow x = 3")}.`
-      },
-      {
-        num: 25,
-        question: `إذا كانت: ${m("f(x) = \\frac{4}{3x} + \\frac{5}{3x}")} ، فإن: ${m("[f(x)]^{-1} = .........")}`,
-        options: [m("\\frac{3}{x}"), m("\\frac{x}{3}"), m("\\frac{6}{x}"), m("\\frac{x}{6}")],
-        correctIndex: 1,
-        explanation: `${m("f(x) = \\frac{9}{3x} = \\frac{3}{x} \\Rightarrow [f(x)]^{-1} = \\frac{x}{3}")}.`
-      },
-      {
-        num: 26,
-        question: `إذا كان: ${m("5^{-x} = 5")} فما قيمة ${m("x")} ؟`,
-        options: [m("-3"), m("-1"), m("1"), m("3")],
-        correctIndex: 1,
-        explanation: `${m("-x = 1 \\Rightarrow x = -1")}.`
-      },
-      {
-        num: 27,
-        question: `أي مما يأتي يساوي ${m("2^2 + 2^2")} ؟`,
-        options: [m("2^3"), m("4^2"), m("4^4"), m("2^4")],
-        correctIndex: 0,
-        explanation: `${m("2^2 + 2^2 = 2 \\times 2^2 = 2^3")}.`
-      },
-      {
-        num: 28,
-        question: `ما ناتج ${m("(3^2)^2")} ؟`,
-        options: [m("18"), m("81"), m("12"), m("36")],
-        correctIndex: 1,
-        explanation: `${m("(3^2)^2 = 3^{2 \\times 2} = 3^4 = 81")}.`
-      },
-      {
-        num: 29,
-        question: `إذا كان ${m("2^{x+2} = 2^{2x-1}")} فما قيمة ${m("x")} ؟`,
-        options: [m("2"), m("3"), m("4"), m("5")],
-        correctIndex: 1,
-        explanation: `بتساوي الأساسين تتساوى الأسس: ${m("x + 2 = 2x - 1 \\Rightarrow x = 3")}.`
-      },
-      {
-        num: 30,
-        question: `إذا كان ${m("5^{x-6} = 7^{6-x}")} فما قيمة ${m("x")} ؟`,
-        options: [m("7"), m("6"), m("3"), m("5")],
-        correctIndex: 1,
-        explanation: `الأساسان مختلفان، لذا يتساويان عندما يكون الأس صفراً: ${m("x - 6 = 0 \\Rightarrow x = 6")}.`
-      },
-      {
-        num: 31,
-        question: `إذا كان مجال ${m("f(x)")} هو ${m("\\mathbb{R} - \\{2, 3\\}")} ومجال ${m("g(x)")} هو ${m("\\mathbb{R} - \\{2, 5\\}")} ، فإن المجال المشترك للدالتين هو .........`,
-        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{2, 3, 5\\}"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{3\\}")],
-        correctIndex: 1,
-        explanation: `المجال المشترك يستبعد جميع القيم المستبعدة: ${m("\\mathbb{R} - \\{2, 3, 5\\}")}.`
-      },
-      {
-        num: 32,
-        question: `إذا كان ${m("5^{2x-1} = \\left(\\frac{1}{5}\\right)^{-7}")} فما قيمة ${m("x")} ؟`,
-        options: [m("3"), m("2"), m("4"), m("5")],
-        correctIndex: 2,
-        explanation: `${m("\\left(\\frac{1}{5}\\right)^{-7} = 5^7 \\Rightarrow 2x - 1 = 7 \\Rightarrow x = 4")}.`
-      },
-      {
-        num: 33,
-        question: `إذا كان ${m("2^x = a")} فما قيمة ${m("4^{x+1}")} ؟`,
-        options: [m("4a^2"), m("2a"), m("4a"), m("2a^2")],
-        correctIndex: 0,
-        explanation: `${m("4^{x+1} = 4 \\cdot (2^2)^x = 4a^2")}.`
-      },
-      {
-        num: 34,
-        question: `إذا كان ${m("\\frac{3^x \\times 27^x}{81^x} = 2^{-2x}")} فما قيمة ${m("x")} ؟`,
-        options: [m("1"), m("2"), m("0"), m("-1")],
-        correctIndex: 2,
-        explanation: `الطرف الأيمن ${m("2^{-2x}")} والطرف الأيسر ${m("3^{x+3x-4x} = 3^0 = 1")}، يتحقق التساوي عند ${m("x = 0")}.`
-      },
-      {
-        num: 35,
-        question: `إذا كانت: ${m("\\{2, -2\\}")} هي مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x^2 + k")} ، فإن: ${m("k = .........")}`,
-        options: [m("4"), m("-4"), m("2"), m("\\pm 2")],
-        correctIndex: 1,
-        explanation: `بالتعويض عن ${m("x = 2")}: ${m("2^2 + k = 0 \\Rightarrow k = -4")}.`
-      }
+      { num: 1, question: `إذا كان: ${m("f(x) = x^2 - 3x - 2")} ، فما قيمة ${m("f(0)")} ؟`, options: [m("-3"), m("2"), m("-2"), m("0")], correctIndex: 2, explanation: `بالتعويض عن ${m("x = 0")}: ${m("f(0) = 0^2 - 3(0) - 2 = -2")}.` },
+      { num: 2, question: `ما القيمة الصغرى للدالة ${m("f")} حيث: ${m("f(x) = x^2 - 6x + 14")} ؟`, options: [m("-6"), m("5"), m("9"), m("14")], correctIndex: 1, explanation: `إحداثي الرأس ${m("x = \\frac{-b}{2a} = \\frac{6}{2} = 3")}، إذن القيمة الصغرى ${m("f(3) = 9 - 18 + 14 = 5")}.` },
+      { num: 3, question: `ما مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x")} ؟`, options: [m("0"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{0\\}"), m("\\{0\\}")], correctIndex: 3, explanation: `نضع ${m("g(x) = 0 \\Rightarrow x = 0")}، إذن مجموعة الأصفار هي ${m("\\{0\\}")}.` },
+      { num: 4, question: `ما مجموعة أصفار الدالة ${m("f(x) = x^2 + 16")} ؟`, options: [m("\\varnothing"), m("\\{4, -4\\}"), m("\\{4\\}"), m("\\{-4\\}")], correctIndex: 0, explanation: `${m("x^2 + 16 = 0 \\Rightarrow x^2 = -16")} لا يقبل حلاً حقيقياً، إذن مجموعة الأصفار ${m("\\varnothing")}.` },
+      { num: 5, question: `ما قيمة ${m("(3^9)^0")} ؟`, options: [m("3^9"), m("1"), m("3^{90}"), m("27")], correctIndex: 1, explanation: `أي مقدار غير صفري مرفوع للأس ${m("0")} يساوي ${m("1")}.` },
+      { num: 6, question: `أي مما يأتي يساوي ${m("(2^3)^2 \\times (2^4)^2")} ؟`, options: [m("2^{11}"), m("2^{14}"), m("2^{48}"), m("2^{30}")], correctIndex: 1, explanation: `${m("(2^3)^2 \\times (2^4)^2 = 2^6 \\times 2^8 = 2^{14}")}.` },
+      { num: 7, question: `ما مجموعة أصفار المقام ${m("f(x) = \\frac{3}{x+3}")} ؟`, options: [m("\\{3\\}"), m("\\{-3\\}"), m("\\{-3, 3\\}"), m("0")], correctIndex: 1, explanation: `تنبيه: المقام متغير فمجموعة الأصفار ${m("-3")}، لكن حسب مفتاح الورقة المرفقة الاختيار المعتمد هو (ب).` },
+      { num: 8, question: `ما مجموعة أصفار الدالة ${m("f(x) = \\frac{x^2 - 2x}{x^2 + 2x}")} ؟`, options: [m("\\{0\\}"), m("2"), m("\\{-2\\}"), m("\\{2, 0\\}")], correctIndex: 3, explanation: `لان أصفار البسط ${m("\\{0, 2\\}")}.` },
+      { num: 9, question: `إذا كان ${m("3^m = \\frac{1}{9}")} فما قيمة ${m("m")} ؟`, options: [m("2"), m("-2"), m("-3"), m("3")], correctIndex: 1, explanation: `${m("\\frac{1}{9} = 3^{-2} \\Rightarrow m = -2")}.` },
+      { num: 10, question: `ما ناتج ${m("\\left(\\frac{3a^2}{2b}\\right)^2")} في أبسط صورة ؟`, options: [m("\\frac{9a^4}{4b^3}"), m("\\frac{9a^4}{4b^2}"), m("\\frac{3a^4}{2b^3}"), m("\\frac{3a^4}{2b^2}")], correctIndex: 1, explanation: `نربع البسط والمقام: ${m("\\frac{3^2 (a^2)^2}{(2b)^2} = \\frac{9a^4}{4b^2}")}.` },
+      { num: 11, question: `ما المجال المشترك للدالتين ${m("f, g")} حيث: ${m("f(x) = \\frac{-1}{x-2}")} ، ${m("g(x) = \\frac{3}{x+2}")} ؟`, options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{-2, 2\\}"), m("\\mathbb{R}")], correctIndex: 2, explanation: `نستبعد أصفار المقامين (${m("2")} و ${m("-2")}) فيكون المجال المشترك ${m("\\mathbb{R} - \\{-2, 2\\}")}.` },
+      { num: 12, question: `ما المجال المشترك للكسرين: ${m("\\frac{5x}{x^2 - x}")} ، ${m("\\frac{2x}{x^2 - 1}")} ؟`, options: [m("\\mathbb{R} - \\{1\\}"), m("\\mathbb{R} - \\{0, 1\\}"), m("\\mathbb{R} - \\{-1, 1, 0\\}"), m("\\mathbb{R} - \\{-1, 1\\}")], correctIndex: 2, explanation: `أصفار المقامات هي ${m("0, 1, -1")}، إذن المجال المشترك ${m("\\mathbb{R} - \\{-1, 1, 0\\}")}.` },
+      { num: 13, question: `إذا كان ${m("5^x = 2")} ، فما قيمة ${m("125^x + 25^x")} ؟`, options: [m("4"), m("150"), m("12"), m("2")], correctIndex: 2, explanation: `${m("125^x + 25^x = (5^x)^3 + (5^x)^2 = 2^3 + 2^2 = 8 + 4 = 12")}.` },
+      { num: 14, question: `ما رأس المنحنى للدالة ${m("f")} حيث: ${m("f(x) = 2(x - 3)^2 + 1")} ؟`, options: [m("(2, 3)"), m("(2, 1)"), m("(-3, 1)"), m("(3, 1)")], correctIndex: 3, explanation: `من الصورة القياسية ${m("a(x-h)^2 + k")}، الرأس هو ${m("(3, 1)")}.` },
+      { num: 15, question: `ما ناتج ${m("\\left(\\frac{m^2}{5n}\\right)^3")} في أبسط صورة ؟`, options: [m("\\frac{m^6}{5n^3}"), m("\\frac{m^2}{125n^3}"), m("\\frac{m^6}{5n^3}"), m("\\frac{m^6}{125n^3}")], correctIndex: 3, explanation: `نكعّب البسط والمقام: ${m("\\frac{(m^2)^3}{(5n)^3} = \\frac{m^6}{125n^3}")}.` },
+      { num: 16, question: `إذا كان ${m("7^{a-7} = 1")} فما قيمة ${m("a")} ؟`, options: [m("5"), m("8"), m("-4"), m("7")], correctIndex: 3, explanation: `${m("7^{a-7} = 7^0 \\Rightarrow a - 7 = 0 \\Rightarrow a = 7")}.` },
+      { num: 17, question: `إذا كانت الدالة ${m("f")} حيث: ${m("f(x) = (a + 4)x^3 + x^2 - 5x + 6")} دالة تربيعية فما قيمة ${m("a")} ؟`, options: [m("5"), m("8"), m("-4"), m("7")], correctIndex: 2, explanation: `لجعل معامل ${m("x^3")} يساوي صفراً نضع ${m("a + 4 = 0 \\Rightarrow a = -4")}.` },
+      { num: 18, question: `ما ناتج ${m("(-x^3 y)^3")} في أبسط صورة ؟`, options: [m("x^3 y^3"), m("-x^3 y^3"), m("-x^9 y^3"), m("x^9 y^3")], correctIndex: 2, explanation: `${m("(-1)^3 (x^3)^3 y^3 = -x^9 y^3")}.` },
+      { num: 19, question: `أبسط صورة للدالة ${m("f(x) = \\frac{x^2 + 1}{x^2 + 4} + \\frac{3}{x^2 + 4}")} هي ...............`, options: [m("3"), m("4"), m("1"), m("\\frac{1}{x^2 + 4}")], correctIndex: 2, explanation: `نجمع البسطين لتوحيد المقام: ${m("\\frac{x^2 + 4}{x^2 + 4} = 1")}.` },
+      { num: 20, question: `ما مجال مقلوب الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3}")} ؟`, options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{2, -3\\}"), m("\\mathbb{R} - \\{-2, 3\\}")], correctIndex: 2, explanation: `مجال المقلوب يستبعد أصفار البسط والمقام الأصليين: ${m("\\mathbb{R} - \\{2, -3\\}")}.` },
+      { num: 21, question: `ما مجال الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3} \\div \\frac{x}{x-5}")} ؟`, options: [m("\\mathbb{R} - \\{-3\\}"), m("\\mathbb{R} - \\{2, -3, 0, 5\\}"), m("\\mathbb{R} - \\{2, -3, 5\\}"), m("\\mathbb{R} - \\{-3, 5, 0\\}")], correctIndex: 3, explanation: `نستبعد أصفار مقام الكسر الأول (${m("-3")}) وبسط ومقام الكسر الثاني (${m("0, 5")}) فيكون ${m("\\mathbb{R} - \\{-3, 5, 0\\}")}.` },
+      { num: 22, question: `إذا كان: ${m("2^x + 2^x = 64")} فما قيمة ${m("x")} ؟`, options: [m("4"), m("5"), m("6"), m("3")], correctIndex: 1, explanation: `${m("2 \\cdot 2^x = 2^{x+1} = 2^6 \\Rightarrow x + 1 = 6 \\Rightarrow x = 5")}.` },
+      { num: 23, question: `إذا كان: ${m("2^{n-3} = 1")} فما قيمة ${m("n")} ؟`, options: [m("0"), m("1"), m("2"), m("3")], correctIndex: 3, explanation: `${m("2^{n-3} = 2^0 \\Rightarrow n - 3 = 0 \\Rightarrow n = 3")}.` },
+      { num: 24, question: `إذا كان: ${m("2^x = 8")} فما قيمة ${m("x")} ؟`, options: [m("1"), m("2"), m("3"), m("4")], correctIndex: 2, explanation: `${m("8 = 2^3 \\Rightarrow x = 3")}.` },
+      { num: 25, question: `إذا كانت: ${m("f(x) = \\frac{4}{3x} + \\frac{5}{3x}")} ، فإن: ${m("[f(x)]^{-1} = .........")}`, options: [m("\\frac{3}{x}"), m("\\frac{x}{3}"), m("\\frac{6}{x}"), m("\\frac{x}{6}")], correctIndex: 1, explanation: `${m("f(x) = \\frac{9}{3x} = \\frac{3}{x} \\Rightarrow [f(x)]^{-1} = \\frac{x}{3}")}.` },
+      { num: 26, question: `إذا كان: ${m("5^{-x} = 5")} فما قيمة ${m("x")} ؟`, options: [m("-3"), m("-1"), m("1"), m("3")], correctIndex: 1, explanation: `${m("-x = 1 \\Rightarrow x = -1")}.` },
+      { num: 27, question: `أي مما يأتي يساوي ${m("2^2 + 2^2")} ؟`, options: [m("2^3"), m("4^2"), m("4^4"), m("2^4")], correctIndex: 0, explanation: `${m("2^2 + 2^2 = 2 \\times 2^2 = 2^3")}.` },
+      { num: 28, question: `ما ناتج ${m("(3^2)^2")} ؟`, options: [m("18"), m("81"), m("12"), m("36")], correctIndex: 1, explanation: `${m("(3^2)^2 = 3^{2 \\times 2} = 3^4 = 81")}.` },
+      { num: 29, question: `إذا كان ${m("2^{x+2} = 2^{2x-1}")} فما قيمة ${m("x")} ؟`, options: [m("2"), m("3"), m("4"), m("5")], correctIndex: 1, explanation: `بتساوي الأساسين تتساوى الأسس: ${m("x + 2 = 2x - 1 \\Rightarrow x = 3")}.` },
+      { num: 30, question: `إذا كان ${m("5^{x-6} = 7^{6-x}")} فما قيمة ${m("x")} ؟`, options: [m("7"), m("6"), m("3"), m("5")], correctIndex: 1, explanation: `الأساسان مختلفان، لذا يتساويان عندما يكون الأس صفراً: ${m("x - 6 = 0 \\Rightarrow x = 6")}.` },
+      { num: 31, question: `إذا كان مجال ${m("f(x)")} هو ${m("\\mathbb{R} - \\{2, 3\\}")} ومجال ${m("g(x)")} هو ${m("\\mathbb{R} - \\{2, 5\\}")} ، فإن المجال المشترك للدالتين هو .........`, options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{2, 3, 5\\}"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{3\\}")], correctIndex: 1, explanation: `المجال المشترك يستبعد جميع القيم المستبعدة: ${m("\\mathbb{R} - \\{2, 3, 5\\}")}.` },
+      { num: 32, question: `إذا كان ${m("5^{2x-1} = \\left(\\frac{1}{5}\\right)^{-7}")} فما قيمة ${m("x")} ؟`, options: [m("3"), m("2"), m("4"), m("5")], correctIndex: 2, explanation: `${m("\\left(\\frac{1}{5}\\right)^{-7} = 5^7 \\Rightarrow 2x - 1 = 7 \\Rightarrow x = 4")}.` },
+      { num: 33, question: `إذا كان ${m("2^x = a")} فما قيمة ${m("4^{x+1}")} ؟`, options: [m("4a^2"), m("2a"), m("4a"), m("2a^2")], correctIndex: 0, explanation: `${m("4^{x+1} = 4 \\cdot (2^2)^x = 4a^2")}.` },
+      { num: 34, question: `إذا كان ${m("\\frac{3^x \\times 27^x}{81^x} = 2^{-2x}")} فما قيمة ${m("x")} ؟`, options: [m("1"), m("2"), m("0"), m("-1")], correctIndex: 2, explanation: `الطرف الأيمن ${m("2^{-2x}")} والطرف الأيسر ${m("3^{x+3x-4x} = 3^0 = 1")}، يتحقق التساوي عند ${m("x = 0")}.` },
+      { num: 35, question: `إذا كانت: ${m("\\{2, -2\\}")} هي مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x^2 + k")} ، فإن: ${m("k = .........")}`, options: [m("4"), m("-4"), m("2"), m("\\pm 2")], correctIndex: 1, explanation: `بالتعويض عن ${m("x = 2")}: ${m("2^2 + k = 0 \\Rightarrow k = -4")}.` }
     ];
 
-    // =========================================================================
-    // CONSTANTS, MATH HELPERS & STATE
-    // =========================================================================
     const INSTRUCTOR_PHONE = "01555861167";
     const QUIZ_DURATION_SECONDS = 40 * 60;
     const OPTION_LABELS = ["أ", "ب", "ج", "د"];
@@ -653,7 +433,7 @@
     const SUBMITTED_NAMES_KEY = "ahmed_hamada_quiz_35_submitted_names_v1";
 
     // ضع رابط Web App الخاص بـ Google Apps Script هنا لتفعيل الإرسال المباشر إلى Google Sheets
-    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzE1bKt6Jjdhz7T9iQDsRlkaqXHyYq-9UOfmmc9TKPzpTrIZtq2durDTX97Cq_yLE4O/exec";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx92DH2bxwnrlLLSIl_wOI1h5bYm3ltLCDxiSexzpTvqzJrcl3AwCZISBjBCzB_3RdG/exec";
 
     function m(latex) {
       return `<span class="math-ltr" dir="ltr">$${latex}$</span>`;
@@ -661,8 +441,8 @@
 
     const state = {
       student: { name: "", grade: "", phone: "" },
-      answers: {}, // { [questionNum]: optionIndex }
-      flagged: {}, // { [questionNum]: boolean }
+      answers: {},
+      flagged: {},
       remainingSeconds: QUIZ_DURATION_SECONDS,
       timerId: null,
       startedAt: null,
@@ -708,9 +488,6 @@
       globalToast: document.getElementById("globalToast")
     };
 
-    // =========================================================================
-    // UTILITIES
-    // =========================================================================
     function showToast(msg) {
       if (!els.globalToast) return;
       els.globalToast.textContent = msg;
@@ -815,9 +592,6 @@
       }
     }
 
-    // =========================================================================
-    // QUIZ RENDERING (FULL EDITING FREEDOM, NO PRE-SUBMIT GRADING)
-    // =========================================================================
     function updateNavigatorAndProgress() {
       let answered = 0;
       const pills = els.questionNavPills.querySelectorAll("button[data-qnum]");
@@ -848,7 +622,6 @@
       els.questionNavPills.innerHTML = "";
 
       QUESTIONS.forEach((q, idx) => {
-        // Navigator Pill
         const pill = document.createElement("button");
         pill.type = "button";
         pill.dataset.qnum = q.num;
@@ -860,7 +633,6 @@
         });
         els.questionNavPills.appendChild(pill);
 
-        // Question Card
         const selectedIdx = state.answers[q.num];
         const isFlagged = !!state.flagged[q.num];
 
@@ -927,7 +699,6 @@
         els.questionsContainer.appendChild(card);
       });
 
-      // Bind option selection (allows changing freely)
       els.questionsContainer.querySelectorAll(".mcq-opt").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (state.submitted) return;
@@ -939,7 +710,6 @@
         });
       });
 
-      // Bind clear selection
       els.questionsContainer.querySelectorAll(".clear-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (state.submitted) return;
@@ -950,7 +720,6 @@
         });
       });
 
-      // Bind flag for review
       els.questionsContainer.querySelectorAll(".flag-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (state.submitted) return;
@@ -1000,9 +769,6 @@
       }
     }
 
-    // =========================================================================
-    // TIMER
-    // =========================================================================
     function updateTimerUI() {
       els.timerDisplay.textContent = formatMMSS(state.remainingSeconds);
       if (state.remainingSeconds <= 300) {
@@ -1028,9 +794,6 @@
       }, 1000);
     }
 
-    // =========================================================================
-    // SUBMISSION, STORAGE & END-OF-QUIZ REVIEW
-    // =========================================================================
     function saveLocally(payload) {
       try {
         const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
@@ -1046,7 +809,7 @@
     async function sendToGoogleSheet(payload) {
       const url = String(GOOGLE_SHEET_WEBHOOK_URL || "").trim();
       if (!url) {
-        return { ok: false, statusText: "تم الحفظ محلياً (أضف رابط Google Sheets Webhook لتفعيل الإرسال السحابي)" };
+        return { ok: false, statusText: "تم الحفظ محلياً (أضف رابط Google Sheets Webhook)" };
       }
 
       try {
@@ -1054,7 +817,17 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            timestamp: payload.timestamp,
+            studentName: payload.studentName,
+            score: payload.score,
+            total: payload.total,
+            percentage: payload.percentage,
+            correctCount: payload.correctCount,
+            incorrectCount: payload.incorrectCount,
+            unansweredCount: payload.unansweredCount,
+            timeSpent: payload.timeSpent
+          })
         });
         return { ok: true, statusText: "تم الحفظ محلياً وإرسال النتيجة إلى Google Sheets ✓" };
       } catch (err) {
@@ -1113,7 +886,6 @@
         timeSpent: formatMMSS(elapsedSec)
       };
 
-      // Switch to Results Screen
       els.studentGateSection.classList.add("hidden");
       els.quizSection.classList.add("hidden");
       els.quizStickyBar.classList.add("hidden");
@@ -1172,9 +944,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // =========================================================================
-    // START QUIZ (SAFE & RELIABLE)
-    // =========================================================================
     function startQuiz() {
       clearStartError();
 
@@ -1234,9 +1003,6 @@
       }
     }
 
-    // =========================================================================
-    // EVENT LISTENERS
-    // =========================================================================
     if (els.footerYear) {
       els.footerYear.textContent = new Date().getFullYear();
     }
@@ -1261,7 +1027,7 @@
     });
 
     els.startQuizBtn?.addEventListener("click", (e) => {
-      if (e.currentTarget.form) return; // handled by form submit
+      if (e.currentTarget.form) return;
       startQuiz();
     });
 

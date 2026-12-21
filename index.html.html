@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الرياضيات • MR /Ahmed Hamada</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F3',
+            navy: '#152238',
+            amberMath: '#B45309',
+            goldMath: '#D97706',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX for crisp mathematical rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #FAF8F3;
+      color: #152238;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(21, 34, 56, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(180, 83, 9, 0.05) 0%, transparent 40%),
+        linear-gradient(to right, rgba(21, 34, 56, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 34, 56, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .paper-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(21, 34, 56, 0.12);
+      box-shadow: 0 1px 2px rgba(21, 34, 56, 0.04), 0 12px 28px -20px rgba(21, 34, 56, 0.2);
+    }
+
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .math-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-ltr,
+    .katex-display,
+    .katex {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(185, 28, 9, 0); }
+    }
+    .timer-warning {
+      animation: pulseWarning 1.3s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Timer, Progress & Navigator Bar (Visible during quiz) -->
+  <header id="quizStickyBar" class="sticky top-0 z-40 hidden bg-[#152238]/95 text-white border-b border-slate-800 shadow-lg backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 font-black border border-amber-400/30">
+            ∫
+          </span>
+          <div>
+            <p class="text-xs text-slate-300 leading-none">MR /Ahmed Hamada</p>
+            <p id="barStudentInfo" class="text-sm font-bold text-white mt-0.5">الطالب</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="timerPill" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-extrabold text-base sm:text-lg math-num">
+            <span class="text-amber-400">⏱</span>
+            <span id="timerDisplay">40:00</span>
+          </div>
+          <button
+            type="button"
+            id="finishEarlyBtn"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-600 hover:bg-amber-500 text-white transition cursor-pointer"
+          >
+            تسليم الاختبار
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3">
+        <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+          <span id="progressLabel">تمت الإجابة على 0 من 34 سؤالاً</span>
+          <span id="progressPercent" class="math-num font-bold text-amber-300">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full w-0 bg-gradient-to-l from-amber-400 to-amber-600 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Question Navigator Pills (All 34 questions) -->
+      <nav id="questionNavPills" aria-label="تنقل الأسئلة" class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"></nav>
+    </div>
+  </header>
+
+  <!-- Editorial Header -->
+  <section class="bg-white border-b border-[#152238]/12">
+    <div class="max-w-6xl mx-auto px-4 py-7 sm:py-9">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700">اختبار رياضيات • 35 سؤالاً • 40 دقيقة</p>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#152238] mt-1">
+            MR /Ahmed Hamada
+          </h1>
+          <p class="mt-1.5 text-slate-600 text-sm sm:text-base">
+            يمكنك التنقل وتعديل إجاباتك بحرية قبل التسليم، وتُعرض النتيجة والمراجعة الكاملة في نهاية الاختبار فقط.
+          </p>
+        </div>
+
+        <!-- Instructor Phone & Quick Actions -->
+        <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3">
+          <div class="bg-[#FAF8F3] border border-[#152238]/15 rounded-2xl px-4 py-3 text-right w-full sm:w-auto">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-xs text-slate-500 font-bold">رقم التواصل</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="copyPhoneBtn" class="text-xs font-bold text-amber-700 hover:text-amber-600 underline cursor-pointer">
+                  نسخ
+                </button>
+                <a
+                  id="whatsappLink"
+                  href="https://wa.me/201555861167"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs font-bold text-[#152238] hover:text-amber-700 underline"
+                >
+                  واتساب
+                </a>
+              </div>
+            </div>
+            <p class="text-lg font-black text-[#152238] math-num mt-0.5">01555861167</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- 1. Student Start Screen -->
+    <section id="studentGateSection" class="paper-card rounded-3xl p-6 sm:p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7">
+          <h2 class="text-xl sm:text-2xl font-black text-[#152238]">بيانات الطالب</h2>
+          <p class="text-slate-600 text-sm mt-1">
+            أدخل اسمك لبدء الاختبار (المجموعة والهاتف اختياريان).
+          </p>
+
+          <form id="studentGateForm" class="mt-6 space-y-4">
+            <div>
+              <label for="studentName" class="block text-sm font-bold text-[#152238] mb-1.5">
+                اسم الطالب <span class="text-rose-700">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentName"
+                placeholder="مثال: أحمد محمد علي"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[#152238] focus:ring-2 focus:ring-amber-200 outline-none transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="studentGrade" class="block text-sm font-bold text-[#152238] mb-1.5">
+                  الصف / المجموعة (اختياري)
+                </label>
+                <input
+                  type="text"
+                  id="studentGrade"
+                  placeholder="مثال: الصف الثالث الإعدادي"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[#152238] focus:ring-2 focus:ring-amber-200 outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label for="studentPhone" class="block text-sm font-bold text-[#152238] mb-1.5">
+                  رقم الهاتف (اختياري)
+                </label>
+                <input
+                  type="tel"
+                  id="studentPhone"
+                  placeholder="01xxxxxxxxx"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm math-num focus:border-[#152238] focus:ring-2 focus:ring-amber-200 outline-none transition"
+                />
+              </div>
+            </div>
+
+            <p id="startErrorMsg" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold px-4 py-2.5" role="alert"></p>
+
+            <button
+              type="submit"
+              id="start-quiz-btn"
+              class="w-full py-3.5 rounded-2xl bg-[#152238] hover:bg-slate-800 text-white font-extrabold text-base shadow-sm transition cursor-pointer"
+            >
+              بدء الاختبار (40:00)
+            </button>
+          </form>
+        </div>
+
+        <aside class="lg:col-span-5 bg-[#FAF8F3] border border-[#152238]/12 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-black text-[#152238]">تعليمات الاختبار</h3>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex items-start gap-2">
+              <span class="text-amber-700 font-black">•</span>
+              <span>عدد الأسئلة: <strong class="math-num">35</strong> سؤال اختيار من متعدد.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-700 font-black">•</span>
+              <span>المدة: <strong class="math-num">40:00</strong> دقيقة مع تسليم تلقائي عند انتهاء الوقت.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-700 font-black">•</span>
+              <span>يمكنك تعديل أو مسح أي إجابة وتظليل الأسئلة للمراجعة قبل التسليم.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-700 font-black">•</span>
+              <span>تظهر النتيجة والتفسيرات في نهاية الاختبار فقط.</span>
+            </li>
+          </ul>
+
+          <div class="pt-3 border-t border-[#152238]/12 flex items-center justify-between text-xs text-slate-600">
+            <span>حفظ النتيجة:</span>
+            <span id="sheetBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">
+              محلي
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Quiz Questions Section -->
+    <section id="quizSection" class="hidden space-y-5">
+      <div id="questionsContainer" class="space-y-5"></div>
+
+      <div class="paper-card rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-black text-[#152238]">إنهاء وتسليم الاختبار</h3>
+          <p class="text-sm text-slate-600">سيتم احتساب الدرجة وإظهار المراجعة التفصيلية وتسجيل النتيجة.</p>
+        </div>
+        <button
+          type="button"
+          id="submitQuizBtn"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-600 text-white font-extrabold text-base transition cursor-pointer"
+        >
+          تسليم وعرض النتيجة
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Results Section (Shown ONLY at end or timeout) -->
+    <section id="resultsSection" class="hidden space-y-6">
+      <div class="paper-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#152238]">نتيجة الاختبار</h2>
+            <p id="resultStudentMeta" class="text-sm text-slate-600 mt-1"></p>
+            <p id="resultSubmitReason" class="text-xs font-bold text-amber-700 mt-1"></p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-center bg-[#152238] text-white rounded-2xl px-5 py-3">
+              <p class="text-xs text-slate-300">الدرجة</p>
+              <p id="resultScoreText" class="text-2xl font-black math-num text-amber-300">0 / 35</p>
+            </div>
+            <div class="text-center bg-amber-700 text-white rounded-2xl px-5 py-3">
+              <p class="text-xs text-amber-100">النسبة</p>
+              <p id="resultPercentText" class="text-2xl font-black math-num">0%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-[#FAF8F3] border border-slate-200 p-4">
+            <p class="text-xs text-slate-500 font-bold">صحيح</p>
+            <p id="correctCountText" class="text-xl font-black text-emerald-700 math-num mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-[#FAF8F3] border border-slate-200 p-4">
+            <p class="text-xs text-slate-500 font-bold">خطأ</p>
+            <p id="incorrectCountText" class="text-xl font-black text-rose-700 math-num mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-[#FAF8F3] border border-slate-200 p-4">
+            <p class="text-xs text-slate-500 font-bold">غير مجاب</p>
+            <p id="unansweredCountText" class="text-xl font-black text-slate-700 math-num mt-1">0</p>
+          </div>
+          <div class="rounded-2xl bg-[#FAF8F3] border border-slate-200 p-4">
+            <p class="text-xs text-slate-500 font-bold">الوقت المستغرق</p>
+            <p id="resultDurationText" class="text-xl font-black text-[#152238] math-num mt-1">00:00</p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-600">حالة التسجيل:</span>
+          <span id="resultSheetStatus" class="font-extrabold text-emerald-800">تم الحفظ محلياً ✓</span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            id="retakeQuizBtn"
+            class="px-6 py-3 rounded-xl bg-[#152238] hover:bg-slate-800 text-white font-bold text-sm cursor-pointer"
+          >
+            إعادة الاختبار
+          </button>
+          <button
+            type="button"
+            id="backToGateBtn"
+            class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#152238] font-bold text-sm cursor-pointer"
+          >
+            تغيير بيانات الطالب
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Review List -->
+      <div id="reviewContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Subtle Mathematical SVG Footer -->
+  <footer class="mt-12 bg-white border-t border-[#152238]/12 text-slate-600">
+    <div class="max-w-6xl mx-auto px-4 pt-6 pb-8">
+      <svg
+        class="w-full h-24 text-[#152238]/40 pointer-events-none select-none mb-4"
+        viewBox="0 0 1200 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <!-- Coordinate axes -->
+        <line x1="0" y1="76" x2="1200" y2="76" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5" />
+        <line x1="600" y1="8" x2="600" y2="114" stroke="currentColor" stroke-width="1" stroke-dasharray="5 5" />
+        <!-- Parabola curve -->
+        <path d="M 140 16 Q 260 175, 380 16" stroke="rgba(180, 83, 9, 0.55)" stroke-width="2" />
+        <!-- Sine wave -->
+        <path
+          d="M 520 76 Q 585 22, 650 76 T 780 76 T 910 76 T 1040 76 T 1170 76"
+          stroke="rgba(21, 34, 56, 0.45)"
+          stroke-width="2"
+        />
+        <!-- Geometric compass arc -->
+        <circle cx="1020" cy="76" r="36" stroke="rgba(180, 83, 9, 0.35)" stroke-width="1.2" stroke-dasharray="3 3" />
+        <path d="M 992 104 L 1020 34 L 1048 104" stroke="rgba(21, 34, 56, 0.45)" stroke-width="1.5" />
+      </svg>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
+        <p class="font-bold text-[#152238]">MR /Ahmed Hamada • <span class="math-num">01555861167</span></p>
+        <p class="text-slate-500">© <span id="footerYear" class="math-num"></span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Message Box -->
+  <div id="globalToast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm rounded-2xl bg-[#152238] text-white px-4 py-3 text-sm font-bold shadow-2xl border border-amber-400/50"></div>
+
+  <script>
+    // =========================================================================
+    // 35 EMBEDDED MULTIPLE-CHOICE QUESTIONS (SEQUENTIAL 1 TO 35)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        num: 1,
+        question: `إذا كان: ${m("f(x) = x^2 - 3x - 2")} ، فما قيمة ${m("f(0)")} ؟`,
+        options: [m("-3"), m("2"), m("-2"), m("0")],
+        correctIndex: 2,
+        explanation: `بالتعويض عن ${m("x = 0")}: ${m("f(0) = 0^2 - 3(0) - 2 = -2")}.`
+      },
+      {
+        num: 2,
+        question: `ما القيمة الصغرى للدالة ${m("f")} حيث: ${m("f(x) = x^2 - 6x + 14")} ؟`,
+        options: [m("-6"), m("5"), m("9"), m("14")],
+        correctIndex: 1,
+        explanation: `إحداثي الرأس ${m("x = \\frac{-b}{2a} = \\frac{6}{2} = 3")}، إذن القيمة الصغرى ${m("f(3) = 9 - 18 + 14 = 5")}.`
+      },
+      {
+        num: 3,
+        question: `ما مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x")} ؟`,
+        options: [m("0"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{0\\}"), m("\\{0\\}")],
+        correctIndex: 3,
+        explanation: `نضع ${m("g(x) = 0 \\Rightarrow x = 0")}، إذن مجموعة الأصفار هي ${m("\\{0\\}")}.`
+      },
+      {
+        num: 4,
+        question: `ما مجموعة أصفار الدالة ${m("f(x) = x^2 + 16")} ؟`,
+        options: [m("\\varnothing"), m("\\{4, -4\\}"), m("\\{4\\}"), m("\\{-4\\}")],
+        correctIndex: 0,
+        explanation: `${m("x^2 + 16 = 0 \\Rightarrow x^2 = -16")} لا يقبل حلاً حقيقياً، إذن مجموعة الأصفار ${m("\\varnothing")}.`
+      },
+      {
+        num: 5,
+        question: `ما قيمة ${m("(3^9)^0")} ؟`,
+        options: [m("3^9"), m("1"), m("3^{90}"), m("27")],
+        correctIndex: 1,
+        explanation: `أي مقدار غير صفري مرفوع للأس ${m("0")} يساوي ${m("1")}.`
+      },
+      {
+        num: 6,
+        question: `أي مما يأتي يساوي ${m("(2^3)^2 \\times (2^4)^2")} ؟`,
+        options: [m("2^{11}"), m("2^{14}"), m("2^{48}"), m("2^{30}")],
+        correctIndex: 1,
+        explanation: `${m("(2^3)^2 \\times (2^4)^2 = 2^6 \\times 2^8 = 2^{14}")}.`
+      },
+      {
+        num: 7,
+        question: `ما مجموعة أصفار الدالة ${m("f(x) = \\frac{3}{x+3}")} ؟`,
+        options: [m("\\{3\\}"), m("\\{-3\\}"), m("\\{-3, 3\\}"), m("0")],
+        correctIndex: 0,
+        explanation: `تنبيه: رياضياً البسط ثابت ${m("3 \\neq 0")} فمجموعة الأصفار ${m("\\varnothing")}، لكن حسب مفتاح الورقة المرفقة الاختيار المعتمد هو (أ).`
+      },
+      {
+        num: 8,
+        question: `ما مجموعة أصفار الدالة ${m("f(x) = \\frac{x^2 - 2x}{x^2 + 2x}")} ؟`,
+        options: [m("\\{0\\}"), m("2"), m("\\{-2\\}"), m("\\{2, 0\\}")],
+        correctIndex: 1,
+        explanation: `أصفار البسط ${m("\\{0, 2\\}")} والمجال ${m("\\mathbb{R} - \\{0, -2\\}")}، باستبعاد ${m("0")} يتبقى ${m("2")}.`
+      },
+      {
+        num: 9,
+        question: `إذا كان ${m("3^m = \\frac{1}{9}")} فما قيمة ${m("m")} ؟`,
+        options: [m("2"), m("-2"), m("-3"), m("3")],
+        correctIndex: 1,
+        explanation: `${m("\\frac{1}{9} = 3^{-2} \\Rightarrow m = -2")}.`
+      },
+      {
+        num: 10,
+        question: `ما ناتج ${m("\\left(\\frac{3a^2}{2b}\\right)^2")} في أبسط صورة ؟`,
+        options: [m("\\frac{9a^4}{4b^3}"), m("\\frac{9a^4}{4b^2}"), m("\\frac{3a^4}{2b^3}"), m("\\frac{3a^4}{2b^2}")],
+        correctIndex: 1,
+        explanation: `نربع البسط والمقام: ${m("\\frac{3^2 (a^2)^2}{(2b)^2} = \\frac{9a^4}{4b^2}")}.`
+      },
+      {
+        num: 11,
+        question: `ما المجال المشترك للدالتين ${m("f, g")} حيث: ${m("f(x) = \\frac{-1}{x-2}")} ، ${m("g(x) = \\frac{3}{x+2}")} ؟`,
+        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{-2, 2\\}"), m("\\mathbb{R}")],
+        correctIndex: 2,
+        explanation: `نستبعد أصفار المقامين (${m("2")} و ${m("-2")}) فيكون المجال المشترك ${m("\\mathbb{R} - \\{-2, 2\\}")}.`
+      },
+      {
+        num: 12,
+        question: `ما المجال المشترك للكسرين: ${m("\\frac{5x}{x^2 - x}")} ، ${m("\\frac{2x}{x^2 - 1}")} ؟`,
+        options: [m("\\mathbb{R} - \\{1\\}"), m("\\mathbb{R} - \\{0, 1\\}"), m("\\mathbb{R} - \\{-1, 1, 0\\}"), m("\\mathbb{R} - \\{-1, 1\\}")],
+        correctIndex: 2,
+        explanation: `أصفار المقامات هي ${m("0, 1, -1")}، إذن المجال المشترك ${m("\\mathbb{R} - \\{-1, 1, 0\\}")}.`
+      },
+      {
+        num: 13,
+        question: `إذا كان ${m("5^x = 2")} ، فما قيمة ${m("125^x + 25^x")} ؟`,
+        options: [m("4"), m("150"), m("12"), m("2")],
+        correctIndex: 2,
+        explanation: `${m("125^x + 25^x = (5^x)^3 + (5^x)^2 = 2^3 + 2^2 = 8 + 4 = 12")}.`
+      },
+      {
+        num: 14,
+        question: `ما رأس المنحنى للدالة ${m("f")} حيث: ${m("f(x) = 2(x - 3)^2 + 1")} ؟`,
+        options: [m("(2, 3)"), m("(2, 1)"), m("(-3, 1)"), m("(3, 1)")],
+        correctIndex: 3,
+        explanation: `من الصورة القياسية ${m("a(x-h)^2 + k")}، الرأس هو ${m("(3, 1)")}.`
+      },
+      {
+        num: 15,
+        question: `ما ناتج ${m("\\left(\\frac{m^2}{5n}\\right)^3")} في أبسط صورة ؟`,
+        options: [m("\\frac{m^6}{5n^3}"), m("\\frac{m^2}{125n^3}"), m("\\frac{m^6}{5n^3}"), m("\\frac{m^6}{125n^3}")],
+        correctIndex: 3,
+        explanation: `نكعّب البسط والمقام: ${m("\\frac{(m^2)^3}{(5n)^3} = \\frac{m^6}{125n^3}")}.`
+      },
+      {
+        num: 16,
+        question: `إذا كان ${m("7^{a-7} = 1")} فما قيمة ${m("a")} ؟`,
+        options: [m("5"), m("8"), m("-7"), m("7")],
+        correctIndex: 3,
+        explanation: `${m("7^{a-7} = 7^0 \\Rightarrow a - 7 = 0 \\Rightarrow a = 7")}.`
+      },
+      {
+        num: 17,
+        question: `إذا كانت الدالة ${m("f")} حيث: ${m("f(x) = (a + 4)x^3 + x^2 - 5x + 6")} دالة تربيعية فما قيمة ${m("a")} ؟`,
+        options: [m("5"), m("8"), m("-7"), m("7")],
+        correctIndex: 3,
+        explanation: `تنبيه: لجعل معامل ${m("x^3")} يساوي صفراً نضع ${m("a + 4 = 0 \\Rightarrow a = -4")}؛ الاختيارات المطبوعة في الصورة بها خطأ مطبعي.`
+      },
+      {
+        num: 18,
+        question: `ما ناتج ${m("(-x^3 y)^3")} في أبسط صورة ؟`,
+        options: [m("x^3 y^3"), m("-x^3 y^3"), m("-x^9 y^3"), m("x^9 y^3")],
+        correctIndex: 2,
+        explanation: `${m("(-1)^3 (x^3)^3 y^3 = -x^9 y^3")}.`
+      },
+      {
+        num: 19,
+        question: `أبسط صورة للدالة ${m("f(x) = \\frac{x^2 + 1}{x^2 + 4} + \\frac{3}{x^2 + 4}")} هي ...............`,
+        options: [m("3"), m("4"), m("1"), m("\\frac{1}{x^2 + 4}")],
+        correctIndex: 2,
+        explanation: `نجمع البسطين لتوحيد المقام: ${m("\\frac{x^2 + 4}{x^2 + 4} = 1")}.`
+      },
+      {
+        num: 20,
+        question: `ما مجال مقلوب الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3}")} ؟`,
+        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{-2\\}"), m("\\mathbb{R} - \\{2, -3\\}"), m("\\mathbb{R} - \\{-2, 3\\}")],
+        correctIndex: 2,
+        explanation: `مجال المقلوب يستبعد أصفار البسط والمقام الأصليين: ${m("\\mathbb{R} - \\{2, -3\\}")}.`
+      },
+      {
+        num: 21,
+        question: `ما مجال الدالة ${m("f")} حيث: ${m("f(x) = \\frac{x-2}{x+3} \\div \\frac{x}{x-5}")} ؟`,
+        options: [m("\\mathbb{R} - \\{-3\\}"), m("\\mathbb{R} - \\{2, -3, 0, 5\\}"), m("\\mathbb{R} - \\{2, -3, 5\\}"), m("\\mathbb{R} - \\{-3, 5, 0\\}")],
+        correctIndex: 3,
+        explanation: `نستبعد أصفار مقام الكسر الأول (${m("-3")}) وبسط ومقام الكسر الثاني (${m("0, 5")}) فيكون ${m("\\mathbb{R} - \\{-3, 5, 0\\}")}.`
+      },
+      {
+        num: 22,
+        question: `إذا كان: ${m("2^x + 2^x = 64")} فما قيمة ${m("x")} ؟`,
+        options: [m("4"), m("5"), m("6"), m("3")],
+        correctIndex: 1,
+        explanation: `${m("2 \\cdot 2^x = 2^{x+1} = 2^6 \\Rightarrow x + 1 = 6 \\Rightarrow x = 5")}.`
+      },
+      {
+        num: 23,
+        question: `إذا كان: ${m("2^{n-3} = 1")} فما قيمة ${m("n")} ؟`,
+        options: [m("0"), m("1"), m("2"), m("3")],
+        correctIndex: 3,
+        explanation: `${m("2^{n-3} = 2^0 \\Rightarrow n - 3 = 0 \\Rightarrow n = 3")}.`
+      },
+      {
+        num: 24,
+        question: `إذا كان: ${m("2^x = 8")} فما قيمة ${m("x")} ؟`,
+        options: [m("1"), m("2"), m("3"), m("4")],
+        correctIndex: 2,
+        explanation: `${m("8 = 2^3 \\Rightarrow x = 3")}.`
+      },
+      {
+        num: 25,
+        question: `إذا كانت: ${m("f(x) = \\frac{4}{3x} + \\frac{5}{3x}")} ، فإن: ${m("[f(x)]^{-1} = .........")}`,
+        options: [m("\\frac{3}{x}"), m("\\frac{x}{3}"), m("\\frac{6}{x}"), m("\\frac{x}{6}")],
+        correctIndex: 1,
+        explanation: `${m("f(x) = \\frac{9}{3x} = \\frac{3}{x} \\Rightarrow [f(x)]^{-1} = \\frac{x}{3}")}.`
+      },
+      {
+        num: 26,
+        question: `إذا كان: ${m("5^{-x} = 5")} فما قيمة ${m("x")} ؟`,
+        options: [m("-3"), m("-1"), m("1"), m("3")],
+        correctIndex: 1,
+        explanation: `${m("-x = 1 \\Rightarrow x = -1")}.`
+      },
+      {
+        num: 27,
+        question: `أي مما يأتي يساوي ${m("2^2 + 2^2")} ؟`,
+        options: [m("2^3"), m("4^2"), m("4^4"), m("2^4")],
+        correctIndex: 0,
+        explanation: `${m("2^2 + 2^2 = 2 \\times 2^2 = 2^3")}.`
+      },
+      {
+        num: 28,
+        question: `ما ناتج ${m("(3^2)^2")} ؟`,
+        options: [m("18"), m("81"), m("12"), m("36")],
+        correctIndex: 1,
+        explanation: `${m("(3^2)^2 = 3^{2 \\times 2} = 3^4 = 81")}.`
+      },
+      {
+        num: 29,
+        question: `إذا كان ${m("2^{x+2} = 2^{2x-1}")} فما قيمة ${m("x")} ؟`,
+        options: [m("2"), m("3"), m("4"), m("5")],
+        correctIndex: 1,
+        explanation: `بتساوي الأساسين تتساوى الأسس: ${m("x + 2 = 2x - 1 \\Rightarrow x = 3")}.`
+      },
+      {
+        num: 30,
+        question: `إذا كان ${m("5^{x-6} = 7^{6-x}")} فما قيمة ${m("x")} ؟`,
+        options: [m("7"), m("6"), m("3"), m("5")],
+        correctIndex: 1,
+        explanation: `الأساسان مختلفان، لذا يتساويان عندما يكون الأس صفراً: ${m("x - 6 = 0 \\Rightarrow x = 6")}.`
+      },
+      {
+        num: 31,
+        question: `إذا كان مجال ${m("f(x)")} هو ${m("\\mathbb{R} - \\{2, 3\\}")} ومجال ${m("g(x)")} هو ${m("\\mathbb{R} - \\{2, 5\\}")} ، فإن المجال المشترك للدالتين هو .........`,
+        options: [m("\\mathbb{R} - \\{2\\}"), m("\\mathbb{R} - \\{2, 3, 5\\}"), m("\\mathbb{R}"), m("\\mathbb{R} - \\{3\\}")],
+        correctIndex: 1,
+        explanation: `المجال المشترك يستبعد جميع القيم المستبعدة: ${m("\\mathbb{R} - \\{2, 3, 5\\}")}.`
+      },
+      {
+        num: 32,
+        question: `إذا كان ${m("5^{2x-1} = \\left(\\frac{1}{5}\\right)^{-7}")} فما قيمة ${m("x")} ؟`,
+        options: [m("3"), m("2"), m("4"), m("5")],
+        correctIndex: 2,
+        explanation: `${m("\\left(\\frac{1}{5}\\right)^{-7} = 5^7 \\Rightarrow 2x - 1 = 7 \\Rightarrow x = 4")}.`
+      },
+      {
+        num: 33,
+        question: `إذا كان ${m("2^x = a")} فما قيمة ${m("4^{x+1}")} ؟`,
+        options: [m("4a^2"), m("2a"), m("4a"), m("2a^2")],
+        correctIndex: 0,
+        explanation: `${m("4^{x+1} = 4 \\cdot (2^2)^x = 4a^2")}.`
+      },
+      {
+        num: 34,
+        question: `إذا كان ${m("\\frac{3^x \\times 27^x}{81^x} = 2^{-2x}")} فما قيمة ${m("x")} ؟`,
+        options: [m("1"), m("2"), m("0"), m("-1")],
+        correctIndex: 2,
+        explanation: `الطرف الأيمن ${m("2^{-2x}")} والطرف الأيسر ${m("3^{x+3x-4x} = 3^0 = 1")}، يتحقق التساوي عند ${m("x = 0")}.`
+      },
+      {
+        num: 35,
+        question: `إذا كانت: ${m("\\{2, -2\\}")} هي مجموعة أصفار الدالة ${m("g")} حيث: ${m("g(x) = x^2 + k")} ، فإن: ${m("k = .........")}`,
+        options: [m("4"), m("-4"), m("2"), m("\\pm 2")],
+        correctIndex: 1,
+        explanation: `بالتعويض عن ${m("x = 2")}: ${m("2^2 + k = 0 \\Rightarrow k = -4")}.`
+      }
+    ];
+
+    // =========================================================================
+    // CONSTANTS, MATH HELPERS & STATE
+    // =========================================================================
+    const INSTRUCTOR_PHONE = "01555861167";
+    const QUIZ_DURATION_SECONDS = 40 * 60;
+    const OPTION_LABELS = ["أ", "ب", "ج", "د"];
+    const LOCAL_STORAGE_KEY = "ahmed_hamada_quiz_35_results_v1";
+    const SUBMITTED_NAMES_KEY = "ahmed_hamada_quiz_35_submitted_names_v1";
+
+    // ضع رابط Web App الخاص بـ Google Apps Script هنا لتفعيل الإرسال المباشر إلى Google Sheets
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxjpnMv5dCrtfUbzRc8HcpEG6onzUbw-xPfbnHJC6lwRjztRPhyxBYe0dlhEosHTgCu/exec";
+
+    function m(latex) {
+      return `<span class="math-ltr" dir="ltr">$${latex}$</span>`;
+    }
+
+    const state = {
+      student: { name: "", grade: "", phone: "" },
+      answers: {}, // { [questionNum]: optionIndex }
+      flagged: {}, // { [questionNum]: boolean }
+      remainingSeconds: QUIZ_DURATION_SECONDS,
+      timerId: null,
+      startedAt: null,
+      submitted: false
+    };
+
+    const els = {
+      footerYear: document.getElementById("footerYear"),
+      copyPhoneBtn: document.getElementById("copyPhoneBtn"),
+      studentGateSection: document.getElementById("studentGateSection"),
+      studentGateForm: document.getElementById("studentGateForm"),
+      studentName: document.getElementById("studentName"),
+      studentGrade: document.getElementById("studentGrade"),
+      studentPhone: document.getElementById("studentPhone"),
+      startErrorMsg: document.getElementById("startErrorMsg"),
+      startQuizBtn: document.getElementById("start-quiz-btn"),
+      quizStickyBar: document.getElementById("quizStickyBar"),
+      barStudentInfo: document.getElementById("barStudentInfo"),
+      timerPill: document.getElementById("timerPill"),
+      timerDisplay: document.getElementById("timerDisplay"),
+      progressLabel: document.getElementById("progressLabel"),
+      progressPercent: document.getElementById("progressPercent"),
+      progressBar: document.getElementById("progressBar"),
+      questionNavPills: document.getElementById("questionNavPills"),
+      quizSection: document.getElementById("quizSection"),
+      questionsContainer: document.getElementById("questionsContainer"),
+      submitQuizBtn: document.getElementById("submitQuizBtn"),
+      finishEarlyBtn: document.getElementById("finishEarlyBtn"),
+      resultsSection: document.getElementById("resultsSection"),
+      resultStudentMeta: document.getElementById("resultStudentMeta"),
+      resultSubmitReason: document.getElementById("resultSubmitReason"),
+      resultScoreText: document.getElementById("resultScoreText"),
+      resultPercentText: document.getElementById("resultPercentText"),
+      correctCountText: document.getElementById("correctCountText"),
+      incorrectCountText: document.getElementById("incorrectCountText"),
+      unansweredCountText: document.getElementById("unansweredCountText"),
+      resultDurationText: document.getElementById("resultDurationText"),
+      resultSheetStatus: document.getElementById("resultSheetStatus"),
+      reviewContainer: document.getElementById("reviewContainer"),
+      retakeQuizBtn: document.getElementById("retakeQuizBtn"),
+      backToGateBtn: document.getElementById("backToGateBtn"),
+      sheetBadge: document.getElementById("sheetBadge"),
+      globalToast: document.getElementById("globalToast")
+    };
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function showToast(msg) {
+      if (!els.globalToast) return;
+      els.globalToast.textContent = msg;
+      els.globalToast.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.globalToast.classList.add("hidden"), 3000);
+    }
+
+    function showStartError(msg) {
+      if (!els.startErrorMsg) {
+        showToast(msg);
+        return;
+      }
+      els.startErrorMsg.textContent = msg;
+      els.startErrorMsg.classList.remove("hidden");
+    }
+
+    function clearStartError() {
+      if (!els.startErrorMsg) return;
+      els.startErrorMsg.textContent = "";
+      els.startErrorMsg.classList.add("hidden");
+    }
+
+    function copyText(text, onSuccess) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        onSuccess?.();
+      } catch (e) {
+        showToast("تعذر النسخ");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderMath(target = document.body) {
+      try {
+        if (window.renderMathInElement) {
+          window.renderMathInElement(target, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (err) {
+        console.warn("KaTeX warning:", err);
+      }
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function normalizeStudentName(name) {
+      return String(name || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .toLowerCase();
+    }
+
+    function getSubmittedStudentsMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SUBMITTED_NAMES_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function hasStudentSubmitted(name) {
+      const key = normalizeStudentName(name);
+      if (!key) return null;
+      const map = getSubmittedStudentsMap();
+      return map[key] || null;
+    }
+
+    function markStudentSubmitted(payload) {
+      const key = normalizeStudentName(payload.studentName);
+      if (!key) return;
+      try {
+        const map = getSubmittedStudentsMap();
+        map[key] = {
+          studentName: payload.studentName,
+          submittedAt: payload.timestamp,
+          score: payload.score,
+          total: payload.total,
+          percentage: payload.percentage
+        };
+        localStorage.setItem(SUBMITTED_NAMES_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.warn("Failed to record submitted student:", e);
+      }
+    }
+
+    // =========================================================================
+    // QUIZ RENDERING (FULL EDITING FREEDOM, NO PRE-SUBMIT GRADING)
+    // =========================================================================
+    function updateNavigatorAndProgress() {
+      let answered = 0;
+      const pills = els.questionNavPills.querySelectorAll("button[data-qnum]");
+      pills.forEach((pill) => {
+        const qnum = Number(pill.dataset.qnum);
+        const isAns = state.answers[qnum] !== undefined;
+        const isFlag = !!state.flagged[qnum];
+        if (isAns) answered += 1;
+
+        pill.className = "shrink-0 h-8 min-w-[2.1rem] px-1.5 rounded-lg text-xs font-extrabold border cursor-pointer transition math-num relative ";
+        if (isFlag) {
+          pill.className += "bg-amber-500 text-[#152238] border-amber-300";
+        } else if (isAns) {
+          pill.className += "bg-emerald-600 text-white border-emerald-500";
+        } else {
+          pill.className += "bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500";
+        }
+      });
+
+      const pct = Math.round((answered / QUESTIONS.length) * 100);
+      els.progressLabel.textContent = `تمت الإجابة على ${answered} من ${QUESTIONS.length} سؤالاً`;
+      els.progressPercent.textContent = `${pct}%`;
+      els.progressBar.style.width = `${pct}%`;
+    }
+
+    function renderQuestions() {
+      els.questionsContainer.innerHTML = "";
+      els.questionNavPills.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        // Navigator Pill
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.dataset.qnum = q.num;
+        pill.textContent = `${q.num}`;
+        pill.title = `السؤال ${q.num}`;
+        pill.addEventListener("click", () => {
+          const card = els.questionsContainer.querySelector(`[data-qnum="${q.num}"]`);
+          card?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        els.questionNavPills.appendChild(pill);
+
+        // Question Card
+        const selectedIdx = state.answers[q.num];
+        const isFlagged = !!state.flagged[q.num];
+
+        const card = document.createElement("article");
+        card.className = "paper-card rounded-3xl p-5 sm:p-6";
+        card.dataset.qnum = q.num;
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const active = selectedIdx === optIdx;
+          return `
+            <button
+              type="button"
+              data-qnum="${q.num}"
+              data-optidx="${optIdx}"
+              class="option-card mcq-opt flex items-center gap-3 text-right px-4 py-3.5 rounded-2xl border font-bold text-sm cursor-pointer ${
+                active
+                  ? "bg-[#152238] text-white border-[#152238] shadow-sm"
+                  : "bg-[#FAF8F3]/60 text-[#152238] border-slate-200 hover:border-amber-500"
+              }"
+            >
+              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                active ? "bg-amber-500 text-[#152238]" : "bg-white text-[#152238] border border-slate-300"
+              }">${OPTION_LABELS[optIdx]}</span>
+              <span class="flex-1">${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#152238] text-amber-300 text-xs font-black math-num">
+                سؤال (${q.num})
+              </span>
+              <span class="text-xs text-slate-400 font-bold">${idx + 1} / ${QUESTIONS.length}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-flag-qnum="${q.num}"
+                class="flag-btn px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+                  isFlagged
+                    ? "bg-amber-100 text-amber-900 border-amber-400"
+                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                }"
+              >
+                ${isFlagged ? "★ مظلل للمراجعة" : "☆ تظليل للمراجعة"}
+              </button>
+              <button
+                type="button"
+                data-clear-qnum="${q.num}"
+                class="clear-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 cursor-pointer transition"
+              >
+                مسح
+              </button>
+            </div>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-[#152238] mt-3 leading-relaxed">${q.question}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">${optionsHtml}</div>
+        `;
+
+        els.questionsContainer.appendChild(card);
+      });
+
+      // Bind option selection (allows changing freely)
+      els.questionsContainer.querySelectorAll(".mcq-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.submitted) return;
+          const qnum = Number(btn.dataset.qnum);
+          const optIdx = Number(btn.dataset.optidx);
+          state.answers[qnum] = optIdx;
+          refreshCardUI(qnum);
+          updateNavigatorAndProgress();
+        });
+      });
+
+      // Bind clear selection
+      els.questionsContainer.querySelectorAll(".clear-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.submitted) return;
+          const qnum = Number(btn.dataset.clearQnum);
+          delete state.answers[qnum];
+          refreshCardUI(qnum);
+          updateNavigatorAndProgress();
+        });
+      });
+
+      // Bind flag for review
+      els.questionsContainer.querySelectorAll(".flag-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.submitted) return;
+          const qnum = Number(btn.dataset.flagQnum);
+          state.flagged[qnum] = !state.flagged[qnum];
+          refreshCardUI(qnum);
+          updateNavigatorAndProgress();
+        });
+      });
+
+      updateNavigatorAndProgress();
+      renderMath(els.questionsContainer);
+    }
+
+    function refreshCardUI(qnum) {
+      const q = QUESTIONS.find((item) => item.num === qnum);
+      const card = els.questionsContainer.querySelector(`[data-qnum="${qnum}"]`);
+      if (!q || !card) return;
+
+      const selectedIdx = state.answers[qnum];
+      const isFlagged = !!state.flagged[qnum];
+
+      card.querySelectorAll(".mcq-opt").forEach((btn) => {
+        const optIdx = Number(btn.dataset.optidx);
+        const active = selectedIdx === optIdx;
+        btn.className = `option-card mcq-opt flex items-center gap-3 text-right px-4 py-3.5 rounded-2xl border font-bold text-sm cursor-pointer ${
+          active
+            ? "bg-[#152238] text-white border-[#152238] shadow-sm"
+            : "bg-[#FAF8F3]/60 text-[#152238] border-slate-200 hover:border-amber-500"
+        }`;
+        const badge = btn.querySelector("span:first-child");
+        if (badge) {
+          badge.className = `inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+            active ? "bg-amber-500 text-[#152238]" : "bg-white text-[#152238] border border-slate-300"
+          }`;
+        }
+      });
+
+      const flagBtn = card.querySelector(".flag-btn");
+      if (flagBtn) {
+        flagBtn.textContent = isFlagged ? "★ مظلل للمراجعة" : "☆ تظليل للمراجعة";
+        flagBtn.className = `flag-btn px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer transition ${
+          isFlagged
+            ? "bg-amber-100 text-amber-900 border-amber-400"
+            : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+        }`;
+      }
+    }
+
+    // =========================================================================
+    // TIMER
+    // =========================================================================
+    function updateTimerUI() {
+      els.timerDisplay.textContent = formatMMSS(state.remainingSeconds);
+      if (state.remainingSeconds <= 300) {
+        els.timerPill.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-700 text-white border border-rose-400 font-extrabold text-base sm:text-lg math-num timer-warning";
+      } else {
+        els.timerPill.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-extrabold text-base sm:text-lg math-num";
+      }
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.remainingSeconds = QUIZ_DURATION_SECONDS;
+      state.startedAt = Date.now();
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        state.remainingSeconds -= 1;
+        updateTimerUI();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(state.timerId);
+          submitQuiz({ reason: "تم التسليم تلقائياً لانتهاء الوقت (40 دقيقة)." });
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // SUBMISSION, STORAGE & END-OF-QUIZ REVIEW
+    // =========================================================================
+    function saveLocally(payload) {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        list.unshift(payload);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+        return "تم الحفظ محلياً ✓";
+      } catch (e) {
+        console.warn("localStorage error:", e);
+        return "تعذر الحفظ المحلي";
+      }
+    }
+
+    async function sendToGoogleSheet(payload) {
+      const url = String(GOOGLE_SHEET_WEBHOOK_URL || "").trim();
+      if (!url) {
+        return { ok: false, statusText: "تم الحفظ محلياً (أضف رابط Google Sheets Webhook لتفعيل الإرسال السحابي)" };
+      }
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return { ok: true, statusText: "تم الحفظ محلياً وإرسال النتيجة إلى Google Sheets ✓" };
+      } catch (err) {
+        console.warn("Google Sheets send failed:", err);
+        return { ok: false, statusText: "تم الحفظ محلياً (تعذر الاتصال بـ Google Sheets)" };
+      }
+    }
+
+    async function submitQuiz({ reason = "تم التسليم بواسطة الطالب." } = {}) {
+      if (state.submitted) return;
+      clearInterval(state.timerId);
+      state.submitted = true;
+
+      const elapsedSec = state.startedAt
+        ? Math.max(1, Math.round((Date.now() - state.startedAt) / 1000))
+        : QUIZ_DURATION_SECONDS;
+
+      let correctCount = 0;
+      let incorrectCount = 0;
+      let unansweredCount = 0;
+
+      const reviewItems = QUESTIONS.map((q) => {
+        const userIdx = state.answers[q.num];
+        const isAnswered = userIdx !== undefined;
+        const isCorrect = isAnswered && userIdx === q.correctIndex;
+
+        if (!isAnswered) unansweredCount += 1;
+        else if (isCorrect) correctCount += 1;
+        else incorrectCount += 1;
+
+        return {
+          num: q.num,
+          question: q.question,
+          userLabel: isAnswered ? `${OPTION_LABELS[userIdx]}: ${q.options[userIdx]}` : "لم يُجب",
+          correctLabel: `${OPTION_LABELS[q.correctIndex]}: ${q.options[q.correctIndex]}`,
+          status: !isAnswered ? "unanswered" : (isCorrect ? "correct" : "incorrect"),
+          explanation: q.explanation
+        };
+      });
+
+      const total = QUESTIONS.length;
+      const pct = Math.round((correctCount / total) * 100);
+
+      const payload = {
+        timestamp: new Date().toISOString(),
+        instructor: "MR /Ahmed Hamada",
+        studentName: state.student.name,
+        grade: state.student.grade,
+        phone: state.student.phone,
+        score: correctCount,
+        total,
+        percentage: `${pct}%`,
+        correctCount,
+        incorrectCount,
+        unansweredCount,
+        timeSpent: formatMMSS(elapsedSec)
+      };
+
+      // Switch to Results Screen
+      els.studentGateSection.classList.add("hidden");
+      els.quizSection.classList.add("hidden");
+      els.quizStickyBar.classList.add("hidden");
+      els.resultsSection.classList.remove("hidden");
+
+      const metaParts = [state.student.name];
+      if (state.student.grade) metaParts.push(state.student.grade);
+      if (state.student.phone) metaParts.push(state.student.phone);
+
+      els.resultStudentMeta.textContent = metaParts.join(" • ");
+      els.resultSubmitReason.textContent = reason;
+      els.resultScoreText.textContent = `${correctCount} / ${total}`;
+      els.resultPercentText.textContent = `${pct}%`;
+      els.correctCountText.textContent = String(correctCount);
+      els.incorrectCountText.textContent = String(incorrectCount);
+      els.unansweredCountText.textContent = String(unansweredCount);
+      els.resultDurationText.textContent = payload.timeSpent;
+
+      els.reviewContainer.innerHTML = reviewItems.map((item) => {
+        const borderClass = item.status === "correct"
+          ? "border-emerald-300"
+          : (item.status === "incorrect" ? "border-rose-300" : "border-amber-300");
+        const badgeClass = item.status === "correct"
+          ? "bg-emerald-100 text-emerald-800"
+          : (item.status === "incorrect" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800");
+        const badgeText = item.status === "correct"
+          ? "صحيح"
+          : (item.status === "incorrect" ? "خطأ" : "غير مجاب");
+
+        return `
+          <article class="paper-card rounded-2xl p-5 border ${borderClass}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-[#152238] math-num">سؤال (${item.num})</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${badgeClass}">${badgeText}</span>
+            </div>
+            <p class="font-extrabold text-[#152238] mt-2 leading-relaxed">${item.question}</p>
+            <div class="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700">
+              <span>إجابتك: <strong>${item.userLabel}</strong></span>
+              <span>الإجابة الصحيحة: <strong class="text-emerald-800">${item.correctLabel}</strong></span>
+            </div>
+            <p class="text-xs text-slate-700 bg-[#FAF8F3] border border-slate-200 rounded-xl p-3 mt-3 leading-relaxed">
+              ${item.explanation}
+            </p>
+          </article>
+        `;
+      }).join("");
+      renderMath(els.reviewContainer);
+
+      els.resultSheetStatus.textContent = "جاري الحفظ...";
+      const localStatus = saveLocally(payload);
+      markStudentSubmitted(payload);
+      const sheetResult = await sendToGoogleSheet(payload);
+      const finalStatus = sheetResult.ok ? sheetResult.statusText : `${localStatus} • ${sheetResult.statusText}`;
+      els.resultSheetStatus.textContent = finalStatus;
+      showToast(sheetResult.ok ? "تم تسجيل النتيجة في Google Sheets" : localStatus);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // START QUIZ (SAFE & RELIABLE)
+    // =========================================================================
+    function startQuiz() {
+      clearStartError();
+
+      const rawName = els.studentName ? els.studentName.value.trim() : "";
+      if (!rawName) {
+        showStartError("من فضلك اكتب اسم الطالب أولاً لبدء الاختبار.");
+        els.studentName?.focus();
+        return false;
+      }
+
+      const existingRecord = hasStudentSubmitted(rawName);
+      if (existingRecord) {
+        showStartError(
+          `تم تسجيل وتسليم الاختبار مسبقاً باسم "${existingRecord.studentName}" (الدرجة: ${existingRecord.score}/${existingRecord.total} - ${existingRecord.percentage}). لا يُسمح بإعادة الاختبار بنفس الاسم.`
+        );
+        els.studentName?.focus();
+        return false;
+      }
+
+      if (!Array.isArray(QUESTIONS) || QUESTIONS.length === 0) {
+        showStartError("تعذر تحميل أسئلة الاختبار.");
+        return false;
+      }
+
+      try {
+        state.student = {
+          name: rawName,
+          grade: els.studentGrade ? els.studentGrade.value.trim() : "",
+          phone: els.studentPhone ? els.studentPhone.value.trim() : ""
+        };
+        state.answers = {};
+        state.flagged = {};
+        state.submitted = false;
+
+        if (els.barStudentInfo) {
+          els.barStudentInfo.textContent = state.student.grade
+            ? `${state.student.name} • ${state.student.grade}`
+            : state.student.name;
+        }
+
+        els.studentGateSection?.classList.add("hidden");
+        els.resultsSection?.classList.add("hidden");
+        els.quizSection?.classList.remove("hidden");
+        els.quizStickyBar?.classList.remove("hidden");
+
+        renderQuestions();
+        startTimer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return true;
+      } catch (err) {
+        console.error("startQuiz failed:", err);
+        els.studentGateSection?.classList.remove("hidden");
+        els.quizSection?.classList.add("hidden");
+        els.quizStickyBar?.classList.add("hidden");
+        showStartError("حدث خطأ أثناء فتح الاختبار. يرجى المحاولة مرة أخرى.");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    if (els.footerYear) {
+      els.footerYear.textContent = new Date().getFullYear();
+    }
+
+    if (els.sheetBadge) {
+      if (String(GOOGLE_SHEET_WEBHOOK_URL || "").trim()) {
+        els.sheetBadge.textContent = "مرتبط بـ Google Sheets";
+        els.sheetBadge.className = "px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+      } else {
+        els.sheetBadge.textContent = "محلي";
+        els.sheetBadge.className = "px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold";
+      }
+    }
+
+    els.copyPhoneBtn?.addEventListener("click", () => {
+      copyText(INSTRUCTOR_PHONE, () => showToast("تم نسخ الرقم 01555861167"));
+    });
+
+    els.studentGateForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      startQuiz();
+    });
+
+    els.startQuizBtn?.addEventListener("click", (e) => {
+      if (e.currentTarget.form) return; // handled by form submit
+      startQuiz();
+    });
+
+    els.submitQuizBtn?.addEventListener("click", () => submitQuiz({ reason: "تم التسليم بواسطة الطالب." }));
+    els.finishEarlyBtn?.addEventListener("click", () => submitQuiz({ reason: "تم التسليم بواسطة الطالب." }));
+
+    els.retakeQuizBtn?.addEventListener("click", () => {
+      const existingRecord = hasStudentSubmitted(state.student.name);
+      if (existingRecord) {
+        showToast(`لا يمكن إعادة الاختبار بنفس الاسم (${existingRecord.studentName}) بعد التسليم.`);
+        return;
+      }
+      state.answers = {};
+      state.flagged = {};
+      state.submitted = false;
+      els.resultsSection?.classList.add("hidden");
+      els.quizSection?.classList.remove("hidden");
+      els.quizStickyBar?.classList.remove("hidden");
+      renderQuestions();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    els.backToGateBtn?.addEventListener("click", () => {
+      clearInterval(state.timerId);
+      clearStartError();
+      els.resultsSection?.classList.add("hidden");
+      els.quizStickyBar?.classList.add("hidden");
+      els.studentGateSection?.classList.remove("hidden");
+    });
+
+    renderMath(document.body);
+  </script>
+</body>
+</html>
